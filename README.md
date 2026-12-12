@@ -1,6 +1,6 @@
 # Nakama UI
 
-A pirate UI kit drawn like a manga. Buttons made of rubber, toasts that arrive by snail phone, progress bars that burn. One stylesheet, one small script, no framework.
+A UI kit for anyone who looked at a design system and thought it needed more piracy. The buttons are rubber, the toasts arrive by snail, and the progress bars are on fire. Two files, no framework, no adult supervision.
 
 See every component live at [nakama.level09.com](https://nakama.level09.com).
 
@@ -34,6 +34,11 @@ The demo page loads three Google Fonts: Dela Gothic One, M PLUS Rounded 1c and H
 | X marks the spot | `input.nk-x` | A checkbox |
 | Speech bubbles | `.nk-bubble`, `data-nk-tip` | Callouts, alerts and tooltips |
 | Voyage | `ol.nk-voyage` | Steps along a sea route |
+| Cannon | `.nk-btn` with `data-nk-cannon` | Recoils and fires a ball when clicked |
+| Eyepatch | `.nk-peek` with a `.nk-patch` button | Shows and hides a password |
+| Lookout | `.nk-mate`, `data-asleep` | An avatar that visibly falls asleep |
+| Treasure chest | `details.nk-chest` | A disclosure whose lid opens |
+| Parrot | `data-nk-parrot` | Copies text, then repeats it back |
 
 Open the Markup toggle under any component on the demo page for the exact HTML.
 

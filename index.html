@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nakama UI: a pirate UI kit drawn like a manga</title>
-<meta name="description" content="Rubber buttons, wanted posters, snail phone toasts and ten more components. One stylesheet, one small script, no framework.">
+<meta name="description" content="A pirate UI kit drawn like a manga. Rubber buttons, wanted posters, snail phone toasts and fifteen more components. Two files, no framework.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Holtwood+One+SC&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
@@ -102,7 +102,7 @@
   <div class="hero__in">
     <div>
       <h1>Nakama UI</h1>
-      <p>A pirate UI kit drawn like a manga. Buttons made of rubber, toasts that arrive by snail phone, progress bars that burn. One stylesheet, one small script, no framework.</p>
+      <p>A UI kit for anyone who looked at a design system and thought it needed more piracy. The buttons are rubber, the toasts arrive by snail, and the progress bars are on fire. Two files, no framework, no adult supervision.</p>
       <div class="hero__go">
         <button class="nk-btn" data-nk-rubber id="pull">Drag me and let go</button>
         <a class="nk-btn nk-btn--paper" href="#start">Get the files</a>
@@ -255,6 +255,60 @@
         <li aria-current="step">Ship</li>
         <li>Set sail</li>
       </ol>
+    </div>
+    <details><summary>Markup</summary><pre><code></code></pre></details>
+  </section>
+
+  <section class="nk-panel" style="--span:4">
+    <h3 class="nk-caption">Cannon</h3>
+    <p>A submit button with recoil. The ball is decorative. The form still submits.</p>
+    <div class="demo">
+      <button class="nk-btn nk-btn--red" data-nk-cannon>Fire away</button>
+    </div>
+    <details><summary>Markup</summary><pre><code></code></pre></details>
+  </section>
+
+  <section class="nk-panel" style="--span:4">
+    <h3 class="nk-caption">Eyepatch</h3>
+    <p>Lift the patch to see the password. Lower it when someone walks past.</p>
+    <div class="demo demo--stack">
+      <label class="nk-field">Password
+        <span class="nk-peek">
+          <input class="nk-input" type="password" value="hunter2">
+          <button type="button" class="nk-patch" aria-label="Show password" aria-pressed="false"></button>
+        </span>
+      </label>
+    </div>
+    <details><summary>Markup</summary><pre><code></code></pre></details>
+  </section>
+
+  <section class="nk-panel" style="--span:4">
+    <h3 class="nk-caption">Lookout</h3>
+    <p>An avatar with honest presence. Add <code>data-asleep</code> and everyone can see who is on watch.</p>
+    <div class="demo">
+      <span class="nk-mate" role="img" aria-label="NA, on watch">NA</span>
+      <span class="nk-mate" data-asleep role="img" aria-label="ZR, asleep">ZR</span>
+    </div>
+    <details><summary>Markup</summary><pre><code></code></pre></details>
+  </section>
+
+  <section class="nk-panel" style="--span:6">
+    <h3 class="nk-caption">Treasure chest</h3>
+    <p>A native disclosure with a lid. Good for FAQs and for anything you promised was in there.</p>
+    <div class="demo demo--stack">
+      <details class="nk-chest">
+        <summary>What is in the hold?</summary>
+        <p>Forty barrels of rum, one map with a coffee stain where the X should be, and the config file nobody dares to open.</p>
+      </details>
+    </div>
+    <details><summary>Markup</summary><pre><code></code></pre></details>
+  </section>
+
+  <section class="nk-panel" style="--span:6">
+    <h3 class="nk-caption">Parrot</h3>
+    <p>A copy button. The parrot puts the text on your clipboard, then repeats it at you twice.</p>
+    <div class="demo">
+      <button class="nk-btn nk-btn--sea" data-nk-parrot="Polly wants a framework">Teach the parrot</button>
     </div>
     <details><summary>Markup</summary><pre><code></code></pre></details>
   </section>

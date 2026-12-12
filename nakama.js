@@ -68,7 +68,8 @@
 
   // Den Den Mushi toast. Returns a function that hangs up early.
   const SNAIL = `<svg class="nk-toast__snail" viewBox="0 0 66 58" aria-hidden="true" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M13 39V23M22 38V20"/><circle cx="13" cy="19" r="5" fill="#fff"/><circle cx="22" cy="16" r="5" fill="#fff"/><circle cx="12" cy="19" r="1" fill="#000"/><circle cx="21" cy="16" r="1" fill="#000"/><path d="M5 50c0-9 6-13 13-13h32c7 0 11 4 11 9s-4 8-9 8H10c-3 0-5-2-5-4z" fill="#f7e6b5"/><circle cx="38" cy="29" r="18" fill="#ffcb2d"/><path d="M38 40a11 11 0 1 1 11-11 7 7 0 1 1-7-7 3 3 0 1 1-3 3"/><path d="M10 46q4 3 8 0"/></svg>`;
-  function toast(message, { timeout = 4500 } = {}) {
+  const PARROT = `<svg class="nk-toast__snail" viewBox="0 0 66 58" aria-hidden="true" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 54h44"/><path d="M43 32c9 5 13 12 14 21l-16-8z" fill="#18a4e0"/><ellipse cx="34" cy="35" rx="13" ry="17" fill="#2fa35a"/><path d="M36 30c6 3 8 9 5 15"/><circle cx="28" cy="17" r="11" fill="#e4262c"/><path d="M19 12c-9-1-12 6-9 13 5-1 9-4 11-8z" fill="#ffcb2d"/><circle cx="27" cy="14" r="3" fill="#fff"/><circle cx="26.5" cy="14" r="1" fill="#000"/></svg>`;
+  function toast(message, { timeout = 4500, parrot = false } = {}) {
     let box = document.querySelector(".nk-toasts");
     if (!box) {
       box = document.createElement("div");
@@ -78,8 +79,8 @@
     }
     const t = document.createElement("button");
     t.type = "button";
-    t.className = "nk-toast";
-    t.innerHTML = `<span class="nk-toast__say"></span>${SNAIL}`;
+    t.className = parrot ? "nk-toast nk-toast--parrot" : "nk-toast";
+    t.innerHTML = `<span class="nk-toast__say"></span>${parrot ? PARROT : SNAIL}`;
     t.firstChild.textContent = message;
     const hangUp = () => { t.classList.add("is-leaving"); setTimeout(() => t.remove(), 450); };
     t.addEventListener("click", hangUp);
@@ -148,6 +149,40 @@
     paint();
   }
 
+  // Cannon: the button recoils and lobs a ball across the page. Decoration only.
+  function cannon(btn) {
+    if (reduce) return;
+    const r = btn.getBoundingClientRect(), ball = document.createElement("span"), sfx = document.createElement("span");
+    const reach = Math.min(innerWidth - r.right, 700);
+    ball.className = "nk-cannonball";
+    ball.style.cssText = `left:${r.right - 6}px;top:${r.top + r.height / 2 - 9}px`;
+    sfx.className = "nk-sfx";
+    sfx.textContent = "ドカン!";
+    sfx.style.cssText = `left:${r.right + 4}px;top:${r.top - 30}px`;
+    document.body.append(ball, sfx);
+    btn.animate([{ transform: "translateX(-14px) rotate(-3deg)" }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,1.6,.4,1)" });
+    ball.animate([
+      { transform: "translate(0,0)" },
+      { transform: `translate(${reach * 0.55}px,-110px)`, offset: 0.45 },
+      { transform: `translate(${reach}px,${innerHeight - r.top}px)` },
+    ], { duration: 1000, easing: "ease-in" }).onfinish = () => ball.remove();
+    sfx.animate([
+      { transform: "scale(.4) rotate(-8deg)" },
+      { transform: "scale(1) rotate(-8deg)", offset: 0.3 },
+      { transform: "scale(1.1) rotate(-8deg) translateY(-12px)", opacity: 0 },
+    ], { duration: 900 }).onfinish = () => sfx.remove();
+  }
+
+  // Parrot: copies the text, then repeats it back.
+  async function parrot(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(`${text}! ${text}! Squawk!`, { parrot: true });
+    } catch {
+      toast("The parrot dropped it. Nothing was copied.", { parrot: true });
+    }
+  }
+
   function init(root = document) {
     root.querySelectorAll("[data-nk-rubber]").forEach(rubber);
     root.querySelectorAll("[data-nk-bounty]").forEach((el) => seen.observe(el));
@@ -156,9 +191,17 @@
   }
 
   document.addEventListener("click", (e) => {
-    const el = e.target.closest?.("[data-nk-toast],[data-nk-open],[data-nk-close]");
+    const el = e.target.closest?.("[data-nk-toast],[data-nk-open],[data-nk-close],[data-nk-cannon],[data-nk-parrot],.nk-patch");
     if (!el) return;
     if (el.dataset.nkToast) toast(el.dataset.nkToast);
+    if ("nkCannon" in el.dataset) cannon(el);
+    if (el.dataset.nkParrot) parrot(el.dataset.nkParrot);
+    if (el.classList.contains("nk-patch")) {
+      const input = el.closest(".nk-peek").querySelector("input"), show = input.type === "password";
+      input.type = show ? "text" : "password";
+      el.setAttribute("aria-pressed", String(show));
+      el.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    }
     if (el.dataset.nkOpen) document.querySelector(el.dataset.nkOpen).showModal();
     if ("nkClose" in el.dataset) el.closest("dialog").close();
   });
