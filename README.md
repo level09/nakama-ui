@@ -1,5 +1,7 @@
 # Nakama UI
 
+[![Nakama UI demo page: the title, a wanted poster and three buttons on a blue sunburst](preview.png)](https://nakama.level09.com)
+
 A UI kit for anyone who looked at a design system and thought it needed more piracy. The buttons are rubber, the toasts arrive by snail, and the progress bars are on fire. Two files, no framework, no adult supervision.
 
 See every component live at [nakama.level09.com](https://nakama.level09.com).
