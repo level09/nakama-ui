@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nakama UI: a pirate UI kit drawn like a manga</title>
+<meta name="description" content="Rubber buttons, wanted posters, snail phone toasts and ten more components. One stylesheet, one small script, no framework.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Holtwood+One+SC&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="nakama.css">
+<style>
+  body { margin: 0; background: var(--nk-paper); color: var(--nk-ink); font: 500 1.05rem/1.55 var(--nk-body); }
+  a { color: inherit; }
+
+  /* The colour spread: only the opening page of a volume is printed in colour. */
+  .hero {
+    position: relative;
+    padding: clamp(2rem, 6vw, 5rem) clamp(1.25rem, 5vw, 4rem) clamp(4rem, 8vw, 6.5rem);
+    background: var(--nk-sea);
+    overflow: hidden;
+  }
+  /* The sun rays turn slowly. A transform on one big layer, so it stays cheap. */
+  .hero::before {
+    content: "";
+    position: absolute;
+    left: 82%;
+    top: 38%;
+    width: 300vmax;
+    height: 300vmax;
+    margin: -150vmax 0 0 -150vmax;
+    background: repeating-conic-gradient(rgb(255 255 255 / 0.16) 0 5deg, transparent 5deg 12deg);
+    animation: rays 140s linear infinite;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 26px;
+    background: radial-gradient(circle at 50% -2px, transparent 0 19px, #000 19px 22.5px, #fff 23px) 0 0 / 52px 26px repeat-x;
+    animation: waves 4s linear infinite;
+  }
+  @keyframes rays { to { rotate: 360deg; } }
+  @keyframes waves { to { background-position: 52px 0; } }
+  @keyframes land { from { scale: 2.2; opacity: 0; } }
+  @keyframes sway { from { rotate: 1.5deg; } to { rotate: 4.5deg; } }
+  .hero__in { position: relative; display: grid; grid-template-columns: 1.35fr 1fr; gap: 2rem 3rem; align-items: center; max-width: 1120px; margin: auto; }
+  .hero h1 {
+    margin: 0 0 0.25em;
+    color: #fff;
+    font: 400 clamp(3.4rem, 11.5vw, 9.2rem)/0.92 var(--nk-display);
+    -webkit-text-stroke: 0.1em #000;
+    paint-order: stroke fill;
+    text-shadow: 0.07em 0.07em 0 var(--nk-red);
+    rotate: -3deg;
+    transform-origin: 0 100%;
+    animation: land 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  }
+  .hero p { max-width: 30em; margin: 0 0 1.6rem; font-size: 1.2rem; font-weight: 800; }
+  .hero__go { display: flex; flex-wrap: wrap; gap: 1.1rem; align-items: center; }
+  .hero__you { display: grid; justify-items: center; gap: 1.4rem; }
+  .hero__you .nk-wanted { width: min(100%, 300px); rotate: 3deg; transform-origin: 50% 0; animation: sway 4.5s ease-in-out infinite alternate; }
+  .hero__you .nk-field { width: min(100%, 300px); }
+
+  .page { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; max-width: 1120px; margin: auto; padding: 3.5rem 1.25rem 4rem; }
+  .page > h2 { grid-column: 1 / -1; margin: 0 0 0.6rem; font: 400 clamp(1.7rem, 4vw, 2.6rem)/1.1 var(--nk-display); }
+  .page > .nk-panel { grid-column: span var(--span, 6); min-width: 0; }
+  .nk-panel > p { max-width: 46ch; margin: 0 0 1.2rem; }
+  .demo { display: flex; flex-wrap: wrap; gap: 1.3rem 1.5rem; align-items: center; min-height: 76px; padding: 0.4rem 0 0.9rem; }
+  .demo--stack { display: grid; align-items: start; }
+  .controls { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: center; margin-bottom: 1rem; font-weight: 800; font-size: 0.9rem; }
+  .controls input[type=range] { accent-color: var(--nk-red); flex: 1; min-width: 120px; }
+  .row { display: flex; gap: 0.7rem; align-items: center; font-weight: 800; }
+  details { margin-top: 0.4rem; }
+  summary { width: max-content; font-weight: 800; font-size: 0.9rem; cursor: pointer; }
+  pre { margin: 0.6rem 0 0; padding: 0.9rem 1rem; border: 3px solid #000; background: #000; color: #fff; font: 0.8rem/1.55 ui-monospace, Menlo, Consolas, monospace; overflow-x: auto; }
+  .page > .start { grid-column: 1 / -1; margin-top: 2.5rem; }
+  .start pre { font-size: 0.92rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero::before, .hero::after, .hero h1, .hero__you .nk-wanted { animation: none; }
+  }
+  @media (max-width: 820px) {
+    .hero__in { grid-template-columns: 1fr; }
+    .page > .nk-panel { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="stranger" viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice">
+    <rect width="120" height="90" fill="#bfe8f7"/>
+    <path d="M0 62q15-6 30 0t30 0 30 0 30 0v28H0z" fill="#18a4e0"/>
+    <circle cx="96" cy="20" r="11" fill="#ffcb2d"/>
+    <path d="M60 18a17 17 0 0 1 17 17c0 8-4 13-8 16 14 3 24 13 26 39H25c2-26 12-36 26-39-4-3-8-8-8-16a17 17 0 0 1 17-17z" fill="#000"/>
+    <text x="60" y="80" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="30" fill="#fff">?</text>
+  </symbol>
+</svg>
+
+<header class="hero">
+  <div class="hero__in">
+    <div>
+      <h1>Nakama UI</h1>
+      <p>A pirate UI kit drawn like a manga. Buttons made of rubber, toasts that arrive by snail phone, progress bars that burn. One stylesheet, one small script, no framework.</p>
+      <div class="hero__go">
+        <button class="nk-btn" data-nk-rubber id="pull">Drag me and let go</button>
+        <a class="nk-btn nk-btn--paper" href="#start">Get the files</a>
+        <a class="nk-btn nk-btn--paper" href="https://github.com/level09/nakama-ui">GitHub</a>
+      </div>
+    </div>
+    <div class="hero__you">
+      <figure class="nk-wanted">
+        <svg class="nk-wanted__face" role="img" aria-label="An unknown pirate"><use href="#stranger"/></svg>
+        <figcaption>
+          <b class="nk-wanted__name" id="you">Your name</b>
+          <span class="nk-bounty" id="price" data-nk-bounty="0">0</span>
+        </figcaption>
+      </figure>
+      <label class="nk-field">Type your name to get a bounty
+        <input class="nk-input" id="name" maxlength="18" placeholder="Your name" autocomplete="off">
+      </label>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <h2>The crew</h2>
+
+  <section class="nk-panel" style="--span:7">
+    <h3 class="nk-caption">Rubber button</h3>
+    <p>Drag any of these. It stretches toward your pointer and snaps back. A plain click still clicks.</p>
+    <div class="demo">
+      <button class="nk-btn" data-nk-rubber>Set sail</button>
+      <button class="nk-btn nk-btn--red" data-nk-rubber>Fire</button>
+      <button class="nk-btn nk-btn--sea" data-nk-rubber>Dive</button>
+      <button class="nk-btn nk-btn--haki">Arm with haki</button>
+    </div>
+    <details><summary>Markup</summary><pre><code></code></pre></details>
+  </section>
+
+  <section class="nk-panel" style="--span:5">
+    <h3 class="nk-caption">Log Pose</h3>
+    <p>A loader that hunts for the next island. Add <code>data-locked</code> when the data lands and the needle holds its heading.</p>
+    <div class="demo">
+      <span class="nk-logpose" role="status" aria-label="Loading" id="pose"></span>
+    </div>
+    <div class="controls"><button class="nk-btn nk-btn--paper nk-btn--small" id="lock">Lock on</button></div>
+    <details><summary>Markup</summary><pre><code></code></pre></details>
+  </section>
+
+  <section class="nk-panel" style="--span:5">
+    <h3 class="nk-caption">Wanted poster</h3>
+    <p>A profile card. The bounty counts up the first time it scrolls into view.</p>
+    <div class="demo">
+      <figure class="nk-wanted">
+        <svg class="nk-wanted__face" role="img" aria-label="An unknown pirate"><use href="#stranger"/></svg>
+        <figcaption>
+          <b class="nk-wanted__name">Captain Null</b>
+          <span class="nk-bounty" data-nk-bounty="404000000">404,000,000</span>
+        </figcaption>
+      </figure>
+    </div>
+    <details><summary>Markup</summary><pre><code></code></pre></details>
+  </section>
+
+  <section class="nk-panel" style="--span:7">
+    <h3 class="nk-caption">Den Den Mushi</h3>
+    <p>Toasts arrive by snail phone. It rings, says its piece, and hangs up when clicked or after a few seconds.</p>
+    <div class="demo">
+      <button class="nk-btn" data-nk-toast="Your deploy reached port. All hands accounted for.">Ring the snail</button>
+    </div>
+    <details><summary>Markup</summary><pre><code></code></pre></details>
+
+    <h3 class="nk-caption" style="position:static;display:inline-block;margin:2rem 0 1rem -1.25rem;border-left:0">Vivre Card</h3>
+    <p>A meter made of paper. What is used up burns away, so what is left is what you see.</p>
+    <div class="demo demo--stack">
+      <div class="nk-vivre" role="meter" aria-label="Storage left" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62" style="--nk-value:62" id="vivre"></div>
+    </div>
+    <div class="controls"><label for="burn">Storage left</label><input type="range" id="burn" value="62"></div>
+    <details><summary>Markup</summary><pre><code></code></pre></details>
+  </section>
+
+  <section class="nk-panel" style="--span:6">
+    <h3 class="nk-caption">Poneglyph</h3>
+    <p>Text stays carved in stone until someone chooses to read it. For spoilers, secrets and API keys.</p>
+    <div class="demo demo--stack">
+      <div class="nk-poneglyph" data-nk-poneglyph>The treasure is real. Sail east past the third island and dig under the crooked palm.</div>
+    </div>
+    <details><summary>Markup</summary><pre><code></code></pre></details>
+  </section>
+
+  <section class="nk-panel" style="--span:6">
+    <h3 class="nk-caption">Helm</h3>
+    <p>A range input you steer. Drag the wheel, or focus it and use the arrow keys.</p>
+    <div class="demo">
+      <label class="nk-helm">Heading
+        <input type="range" min="0" max="360" value="120" id="heading">
+      </label>
+      <output class="nk-badge nk-badge--ink" for="heading" id="deg">120°</output>
+    </div>
+    <details><summary>Markup</summary><pre><code></code></pre></details>
+  </section>
+
+  <section class="nk-panel" style="--span:6">
+    <h3 class="nk-caption">Logbook</h3>
+    <p>A devil fruit switch, a checkbox where X marks the spot, and an inked field.</p>
+    <div class="demo demo--stack">
+      <label class="row"><input type="checkbox" class="nk-fruit" checked> Eat the fruit</label>
+      <label class="row"><input type="checkbox" class="nk-x" checked> Bury the treasure here</label>
+      <label class="nk-field">Ship name
+        <input class="nk-input" placeholder="Going Somewhere">
+      </label>
+    </div>
+    <details><summary>Markup</summary><pre><code></code></pre></details>
+  </section>
+
+  <section class="nk-panel" style="--span:6">
+    <h3 class="nk-caption">Speech bubbles</h3>
+    <p>Callouts speak, alerts shout, and anything with <code>data-nk-tip</code> gets a tooltip.</p>
+    <div class="demo">
+      <p class="nk-bubble">Three ships on the horizon, captain.</p>
+      <p class="nk-bubble nk-bubble--shout" role="alert">Payment failed!</p>
+      <span class="nk-badge nk-badge--sea" tabindex="0" data-nk-tip="Hover or focus me">Tooltip</span>
+      <span class="nk-badge">New</span>
+      <span class="nk-badge nk-badge--red">Wanted</span>
+    </div>
+    <details><summary>Markup</summary><pre><code></code></pre></details>
+  </section>
+
+  <section class="nk-panel" style="--span:5">
+    <h3 class="nk-caption">Dialog</h3>
+    <p>A native dialog that lands with a DON!! and speed lines.</p>
+    <div class="demo">
+      <button class="nk-btn nk-btn--red" data-nk-open="#mutiny">Scuttle the ship</button>
+      <dialog class="nk-dialog" id="mutiny">
+        <h2>Scuttle the ship?</h2>
+        <p>This deletes the ship and everything in its hold. The crew keeps their accounts.</p>
+        <div style="display:flex;gap:1rem;margin-top:1.4rem">
+          <button class="nk-btn nk-btn--red" data-nk-close data-nk-toast="Ship scuttled.">Scuttle it</button>
+          <button class="nk-btn nk-btn--paper" data-nk-close autofocus>Keep sailing</button>
+        </div>
+      </dialog>
+    </div>
+    <details><summary>Markup</summary><pre><code></code></pre></details>
+  </section>
+
+  <section class="nk-panel" style="--span:7">
+    <h3 class="nk-caption">Voyage</h3>
+    <p>Steps along a sea route. Mark the current one with <code>aria-current="step"</code> and the islands behind it fill in.</p>
+    <div class="demo demo--stack">
+      <ol class="nk-voyage">
+        <li>Account</li>
+        <li>Crew</li>
+        <li aria-current="step">Ship</li>
+        <li>Set sail</li>
+      </ol>
+    </div>
+    <details><summary>Markup</summary><pre><code></code></pre></details>
+  </section>
+
+  <section class="nk-panel start" id="start">
+    <h3 class="nk-caption">Come aboard</h3>
+    <p>Copy <a href="nakama.css" download>nakama.css</a> and <a href="nakama.js" download>nakama.js</a> into your project. They work in plain HTML and inside any framework. Every colour and font is a CSS variable that starts with <code>--nk-</code>. The source is on <a href="https://github.com/level09/nakama-ui">GitHub</a>.</p>
+    <pre><code>&lt;link rel="stylesheet" href="nakama.css"&gt;
+&lt;script src="nakama.js" defer&gt;&lt;/script&gt;
+
+&lt;button class="nk-btn" data-nk-rubber&gt;Set sail&lt;/button&gt;
+
+&lt;script&gt;
+  Nakama.toast("Land ho!")        // ring the snail from code
+  Nakama.bounty(el, 3000000000)   // raise a bounty
+  Nakama.init(container)          // wire up markup added later
+&lt;/script&gt;</code></pre>
+  </section>
+</main>
+
+<script>
+  // Show each demo's own markup, captured before nakama.js adds its generated parts.
+  for (const demo of document.querySelectorAll(".demo")) {
+    const lines = demo.innerHTML.split("\n").filter((l) => l.trim());
+    const indent = Math.min(...lines.map((l) => l.match(/^ */)[0].length));
+    let d = demo.nextElementSibling;
+    while (d && d.tagName !== "DETAILS") d = d.nextElementSibling;
+    d.querySelector("code").textContent = lines.map((l) => l.slice(indent)).join("\n").replace(/ id="\w+"|=""/g, "");
+  }
+</script>
+<script src="nakama.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  $("name").addEventListener("input", (e) => {
+    const name = e.target.value.trim();
+    let h = 7;
+    for (const c of name.toLowerCase()) h = (h * 31 + c.charCodeAt(0)) % 2900;
+    $("you").textContent = name || "Your name";
+    Nakama.bounty($("price"), name ? (h + 100) * 1e6 : 0);
+  });
+  $("pull").addEventListener("nk-snap", (e) => {
+    if (e.detail.distance > 120) Nakama.toast("Gomu gomu no... button!");
+  });
+  $("lock").addEventListener("click", (e) => {
+    const locked = $("pose").toggleAttribute("data-locked");
+    $("pose").setAttribute("aria-label", locked ? "Loaded" : "Loading");
+    e.currentTarget.textContent = locked ? "Search again" : "Lock on";
+  });
+  $("burn").addEventListener("input", (e) => {
+    $("vivre").style.setProperty("--nk-value", e.target.value);
+    $("vivre").setAttribute("aria-valuenow", e.target.value);
+  });
+  $("heading").addEventListener("input", (e) => {
+    $("deg").textContent = Math.round(e.target.value) + "°";
+  });
+</script>
+</body>
+</html>

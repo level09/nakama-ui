@@ -1,0 +1,6 @@
+{
+  "name": "nakama-ui",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "." },
+  "routes": [{ "pattern": "nakama.level09.com", "custom_domain": true }]
+}
