@@ -4,7 +4,7 @@
 
   // Rubber: the element stretches from its far edge toward the pointer, then springs back.
   function rubber(el) {
-    let sx, sy, x = 0, y = 0, vx = 0, vy = 0, raf, dragged;
+    let sx, sy, x = 0, y = 0, vx = 0, vy = 0, raf, dragged, held = false;
     const draw = () => {
       const d = Math.hypot(x, y), a = Math.atan2(y, x), k = 1 + d / el.offsetWidth;
       el.style.transform = d < 0.5 ? "" :
@@ -20,27 +20,31 @@
       draw();
     };
     el.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || held) return;
       cancelAnimationFrame(raf);
       el.setPointerCapture(e.pointerId);
+      held = true;
       sx = e.clientX - x;
       sy = e.clientY - y;
       dragged = false;
     });
     el.addEventListener("pointermove", (e) => {
-      if (!el.hasPointerCapture(e.pointerId)) return;
+      if (!held) return;
       x = (e.clientX - sx) * 0.85;
       y = (e.clientY - sy) * 0.85;
       if (Math.hypot(x, y) > 8) dragged = true;
       draw();
     });
-    const release = (e) => {
-      if (!el.hasPointerCapture(e.pointerId)) return;
-      el.releasePointerCapture(e.pointerId);
+    // lostpointercapture also fires when the drag ends without a pointerup
+    // (context menu, window switch, a second finger), which used to leave it stretched.
+    const release = () => {
+      if (!held) return;
+      held = false;
       if (dragged) el.dispatchEvent(new CustomEvent("nk-snap", { bubbles: true, detail: { distance: Math.hypot(x, y) } }));
       if (reduce) { x = y = 0; draw(); } else spring();
     };
-    el.addEventListener("pointerup", release);
-    el.addEventListener("pointercancel", release);
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(type, release);
+    addEventListener("blur", release);
     // A stretch is not a click.
     el.addEventListener("click", (e) => {
       if (dragged) { e.preventDefault(); e.stopImmediatePropagation(); dragged = false; }
